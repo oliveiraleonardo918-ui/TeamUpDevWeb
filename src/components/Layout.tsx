@@ -61,6 +61,9 @@ export function Layout({
           <button type="button" onClick={() => setSuporte(true)} className={linkRodape}>
             Suporte
           </button>
+          <Link to="/como-funciona" className={linkRodape}>
+Como funciona
+</Link>
           <Link to="/termos" className={linkRodape}>
             Termos de uso
           </Link>
