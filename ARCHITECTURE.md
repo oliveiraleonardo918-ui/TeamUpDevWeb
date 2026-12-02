@@ -162,7 +162,7 @@ erDiagram
     reports ||--o{ evidencias : "anexa (até 3)"
     users ||--o{ suporte_mensagens : "envia (opcional)"
     users ||--o{ salvos : "salva / é salvo"
-
+    users ||--o{ bloqueios : "bloqueia / é bloqueado"
     users {
         TEXT id PK "UUID"
         TEXT discord_id UK
@@ -262,6 +262,7 @@ desbanida, as avaliações dela voltam a contar.
 | `0009_ratings_validas` | View `ratings_validas` (avaliações de banidos não contam) |
 | `0010_evidencias` | Tabela `evidencias` (imagens anexadas às denúncias) |
 | `0011_jogadores_salvos` | Tabela `salvos` (jogadores salvos, RF15) |
+| `0012_bloqueios` | Tabela bloqueios (RF13)
 
 Regra do time: **migration só adiciona** (colunas, tabelas, índices). Nada é renomeado ou apagado, para que a versão
 anterior do código continue funcionando enquanto o deploy acontece (as migrations rodam antes do deploy do Worker).
@@ -329,6 +330,11 @@ Toda resposta que traz pessoas inclui `avatarUrl` (foto do Discord, montada e va
 | RNF09 exclusão | `dadosAnonimizados` | `index.ts` |
 | RF11 evidências | `tipoImagem`, `validarEvidencias` | `moderacao.ts` |
 | Suporte anti-spam | `podeEnviarSuporte` | `suporte.ts` |
+| GET /bloqueios, POST /bloqueios, DELETE /bloqueios/:id | Sessão | Lista,
+bloqueia e desbloqueia; só os próprios (RF13, RN08) | na API; 
+| RF13 / RN08
+bloqueio | podeBloquear, haBloqueio | bloqueios.ts, jogadores.ts,
+convites.ts |
 | RF15 / RN10 salvos | `podeSalvar` | `salvos.ts` |
 | Foto de perfil | `avatarUrl` (`worker/util.ts`) | todas as rotas que trazem pessoas |
 

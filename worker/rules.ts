@@ -326,3 +326,19 @@ export function podeSalvar(p: {
   if (p.totalSalvos >= MAX_SALVOS) return 'limite_salvos';
   return null;
 }
+
+// RF13/RN08: bloqueios
+export const MAX_BLOQUEIOS = 200;
+/** RN08: pode bloquear este jogador? Não bloqueia a si mesmo, nem duas 
+vezes, nem passa do limite. */
+export function podeBloquear(p: {
+euId: string;
+alvoId: string;
+jaBloqueado: boolean;
+totalBloqueios: number;
+}): 'proprio_usuario' | 'ja_bloqueado' | 'limite_bloqueios' | null {
+if (p.euId === p.alvoId) return 'proprio_usuario';
+if (p.jaBloqueado) return 'ja_bloqueado';
+if (p.totalBloqueios >= MAX_BLOQUEIOS) return 'limite_bloqueios';
+return null;
+}

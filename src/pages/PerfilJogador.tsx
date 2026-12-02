@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import iconeConvidar from '../assets/icons/user-plus-escuro.svg';
 import { Avatar } from '../components/Avatar';
 import { BotaoSalvar } from '../components/BotaoSalvar';
+import { BotaoBloquear } from '../components/BotaoBloquear';
 import { Aviso } from '../components/Aviso';
 import { Botao } from '../components/Botao';
 import { Cartao } from '../components/Cartao';
@@ -170,6 +171,7 @@ function Conteudo({ p }: { p: PerfilPublico }) {
               Denunciar<span className="sr-only"> {p.nome}</span>
             </button>
           )}
+           {p.relacao !== 'proprio' && <BotaoBloquear jogador={p} />}
         </Cartao>
         <Aviso tom="info" titulo="Contatos protegidos">
           Riot ID e Discord só aparecem depois de um match mútuo.

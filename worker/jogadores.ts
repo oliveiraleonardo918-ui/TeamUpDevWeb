@@ -6,6 +6,8 @@ import { z } from 'zod';
 import type { AppEnv } from './env';
 import { compatibilidade, ELOS, faixaElo, notaPublica, perfilCompleto } from './rules';
 import { avatarUrl, conviteEntre, entradaInvalida, lerTurnos, naoEncontrado } from './util';
+import { haBloqueio } from './bloqueios';
+
 
 const LIMITE_BUSCA = 100;
 const LIMITE_AVALIACOES = 20;
@@ -75,6 +77,9 @@ jogadores.get('/', zValidator('query', filtrosSchema, entradaInvalida), async (c
                     FROM ratings_validas GROUP BY avaliado_id) r ON r.avaliado_id = u.id
       WHERE u.banido = 0
         AND u.id <> ?1
+        AND NOT EXISTS (SELECT 1 FROM bloqueios b
+WHERE (b.user_id = ?1 AND b.bloqueado_id = u.id)
+OR (b.user_id = u.id AND b.bloqueado_id = ?1))
         AND p.riot_id IS NOT NULL AND p.riot_id <> ''
         AND EXISTS (SELECT 1 FROM json_each(p.turnos))
         AND (?2 IS NULL OR p.elo IN (SELECT value FROM json_each(?2)))
@@ -153,6 +158,11 @@ jogadores.get(
       .bind(id)
       .first<LinhaPublica>();
     if (!linha) return c.json({ error: 'not_found' }, 404);
+    // RN08: com bloqueio em qualquer sentido, o perfil "não existe" para os dois
+if (linha.id !== c.var.usuario.id && (await haBloqueio(c, 
+c.var.usuario.id, id))) {
+return c.json({ error: 'not_found' }, 404);
+}
 
     // Todas as avaliações válidas (com ou sem comentário); as de contas banidas ficam fora (view ratings_validas)
     const [distribuicao, comentarios] = await Promise.all([

@@ -37,6 +37,10 @@ O projeto aplica na prática:
 
 ## ✨ Funcionalidades
 
+### ❓ Como funciona (RF16)
+- Página pública **/como-funciona** com a jornada em 6 passos e perguntas 
+frequentes (sem login)
+- Link no rodapé de todas as telas
 ### 🔐 Login com Discord (RF01)
 - **OAuth 2.0** com escopo mínimo (`identify`) e parâmetro `state` contra login forjado
 - Declaração obrigatória de **18 anos ou mais** no primeiro acesso (RN06)
@@ -63,6 +67,8 @@ O projeto aplica na prática:
 - No perfil de alguém, **"Salvar para depois"**; a lista fica em **Área do Jogador → Jogadores salvos**
 - Lista **privada** (ninguém é avisado), até **50** jogadores, sem Riot ID ou Discord (RN10)
 - Banidos e contas excluídas **somem da lista** sem apagar o registro
+
+### Bloquear usuário (RF13) 
 
 ### 🤝 Convites e match (RF07–RF09)
 - Convite pelo perfil; o outro jogador **aceita ou recusa** na caixa de convites
@@ -105,6 +111,7 @@ O projeto aplica na prática:
 | RN05 | Gênero opcional; filtro só mostra quem declarou e consentiu | `generoParaSalvar` + SQL da busca |
 | RN06 | Uso restrito a maiores de 18 anos | `decidirLogin` |
 | RN07 | Banido não loga e não aparece na busca | middleware de sessão + `podeBanir` |
+ | RN08 | Bloqueio vale nos dois sentidos (busca, perfil, convites) | podeBloquear + worker/bloqueios.ts 
 | RN10 | Salvos: lista privada, até 50, sem si mesmo nem repetido | `podeSalvar` + `worker/salvos.ts` |
 
 Todas as regras são funções puras em [`worker/rules.ts`](worker/rules.ts), cobertas por testes em
