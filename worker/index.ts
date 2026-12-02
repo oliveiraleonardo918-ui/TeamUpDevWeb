@@ -5,6 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import { auth } from './auth';
+import { bloqueios } from './bloqueios';
 import { convites, matches } from './convites';
 import type { AppEnv } from './env';
 import { equipe } from './equipe';
@@ -87,6 +88,8 @@ app.route('/equipe', equipe);
 app.route('/denuncias', denuncias);
 app.route('/moderacao', moderacao);
 app.route('/salvos', salvos);
+app.route('/bloqueios', bloqueios);
+
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 

@@ -14,7 +14,7 @@ import {
   podeConvidar,
 } from './rules';
 import { avatarUrl, conviteEntre, entradaInvalida, lerTurnos, naoEncontrado } from './util';
-
+import { haBloqueio } from './bloqueios';
 const LIMITE_LISTA = 50;
 
 const idSchema = z.object({ id: z.string().uuid() });
@@ -128,6 +128,8 @@ convites.post('/', zValidator('json', z.object({ para: z.string().uuid() }), ent
       .first<{ sim: number }>(),
   ]);
   if (!alvo) return c.json({ error: 'not_found' }, 404);
+  // RN08: com bloqueio, responde igual a "jogador não encontrado" (quem foi bloqueado não fica sabendo)
+  if (await haBloqueio(c, eu, para)) return c.json({ error: 'not_found' }, 404);
 
   const entrePar = await conviteEntre(c, eu, para);
   const motivo = podeConvidar({
