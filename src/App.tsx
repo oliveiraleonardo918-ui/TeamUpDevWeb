@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { AreaJogador } from './pages/AreaJogador';
 import { Avaliar } from './pages/Avaliar';
+import { Bloqueados } from './pages/Bloqueados';
 import { Buscar } from './pages/Buscar';
 import { Convites } from './pages/Convites';
 import { ContaSuspensa } from './pages/ContaSuspensa';
@@ -29,6 +30,7 @@ export function App() {
       <Route path="/matches/:id" element={<Match />} />
       <Route path="/matches/:id/avaliar" element={<Avaliar />} />
       <Route path="/salvos" element={<Salvos />} />
+      <Route path="/bloqueados" element={<Bloqueados />} />
       <Route path="/moderacao" element={<Moderacao />} />
       <Route path="/moderacao/equipe" element={<Equipe />} />
       <Route path="/termos" element={<Termos />} />

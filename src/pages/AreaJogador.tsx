@@ -227,6 +227,10 @@ export function AreaJogador() {
           <Botao variante="secundario" onClick={() => navigate('/salvos')}>
             Jogadores salvos
           </Botao>
+           <Botao variante="secundario" onClick={() => 
+navigate('/bloqueados')}>
+            Jogadores bloqueados
+          </Botao>
           
           {dados.buscaLiberada ? (
             <>
