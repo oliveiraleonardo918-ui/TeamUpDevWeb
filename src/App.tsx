@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import { AreaJogador } from './pages/AreaJogador';
 import { Avaliar } from './pages/Avaliar';
 import { Buscar } from './pages/Buscar';
+import { ComoFunciona } from './pages/ComoFunciona';
 import { Convites } from './pages/Convites';
 import { ContaSuspensa } from './pages/ContaSuspensa';
 import { EditarPerfil } from './pages/EditarPerfil';
@@ -32,6 +33,7 @@ export function App() {
       <Route path="/moderacao" element={<Moderacao />} />
       <Route path="/moderacao/equipe" element={<Equipe />} />
       <Route path="/termos" element={<Termos />} />
+            <Route path="/como-funciona" element={<ComoFunciona />} />
       <Route path="/privacidade" element={<Privacidade />} />
       <Route path="/suspensa" element={<ContaSuspensa />} />
       <Route path="*" element={<NaoEncontrada />} />
