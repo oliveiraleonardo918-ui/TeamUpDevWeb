@@ -32,6 +32,7 @@ Jornada: login → perfil gamer → busca com filtros → convite mútuo → tro
 | RF16 | Página pública "Como funciona" com a jornada e perguntas frequentes 
 | Usabilidade |
 | RF18 | Remover filtros ativos da busca individualmente (chip com ✕) ou todos de uma vez | Usabilidade |
+| RF14 | Cancelar um convite enviado enquanto está pendente | Jornada, passo 4 |
 | RF15 | Salvar jogadores para ver depois, numa lista privada ("Salvos") | Jornada, passo 3 |
 | RF17 | Buscar por nome e filtrar a lista de matches (todos, a avaliar, avaliados) | Usabilidade |
      ```
@@ -64,6 +65,7 @@ nem pode convidar o outro; convites pendentes entre eles são apagados; B
 não é avisado (vê "não encontrado"). Matches e avaliações antigos
 continuam. Máximo de 200 bloqueios. |
 | RN10 | Lista de salvos é privada; máximo de 50; não salva a si mesmo nem duas vezes; banido ou conta excluída somem da lista; só dados públicos (sem Riot ID ou Discord). |
+| RN09 | Só quem enviou cancela, e só pendente; cancelar apaga o convite (não é recusa). Convite pendente há 14 dias ou mais expira e é apagado. Aceitos e recusados nunca são apagados por isso. |
 
 Exibição: a nota pública aparece a partir de 3 avaliações; antes disso o card mostra "Novo jogador".
 

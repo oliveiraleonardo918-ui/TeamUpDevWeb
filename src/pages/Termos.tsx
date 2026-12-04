@@ -32,6 +32,7 @@ export function Termos() {
       <ul>
         <li>Riot ID e Discord só aparecem para as duas pessoas depois que o convite é aceito.</li>
         <li>Recusar um convite não afeta sua reputação. Depois de uma recusa, é preciso esperar alguns dias para convidar a mesma pessoa de novo.</li>
+        <li>Quem enviou um convite pode cancelá-lo enquanto ele estiver pendente. Convites sem resposta expiram depois de 14 dias.</li>
         <li>Cada match permite uma avaliação de 1 a 5 estrelas, com comentário opcional. A nota pública aparece a partir de 3 avaliações.</li>
       </ul>
 

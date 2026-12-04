@@ -8,6 +8,8 @@ export interface Convite {
   status: 'pendente' | 'aceito' | 'recusado';
   data: string;
   respondidoEm: string | null;
+  /** Dias até expirar (só pendentes — RN09) */
+expiraEmDias: number | null;
   jogador: CardJogador;
 }
 
@@ -44,6 +46,8 @@ export const buscarConvites = () => api.get<{ recebidos: Convite[]; enviados: Co
 export const enviarConvite = (para: string) => api.post<{ id: string }>('/convites', { para });
 export const aceitarConvite = (id: string) => api.post<{ matchId: string }>(`/convites/${encodeURIComponent(id)}/aceitar`);
 export const recusarConvite = (id: string) => api.post<null>(`/convites/${encodeURIComponent(id)}/recusar`);
+export const cancelarConvite = (id: string) =>
+  api.post<null>(`/convites/${encodeURIComponent(id)}/cancelar`);
 
 export const buscarMatches = () => api.get<{ matches: ItemMatch[] }>('/matches');
 export const buscarMatch = (id: string) => api.get<DetalheMatch>(`/matches/${encodeURIComponent(id)}`);

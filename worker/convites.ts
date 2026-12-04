@@ -7,17 +7,27 @@ import type { AppEnv } from './env';
 import {
   COMENTARIO_MAX,
   DIAS_APOS_RECUSA,
+  DIAS_EXPIRACAO_CONVITE,
+  diasParaExpirar,
   notaPublica,
   notaValida,
   perfilCompleto,
   podeAvaliar,
   podeConvidar,
+  podeCancelarConvite,
 } from './rules';
 import { avatarUrl, conviteEntre, entradaInvalida, lerTurnos, naoEncontrado } from './util';
 import { haBloqueio } from './bloqueios';
 const LIMITE_LISTA = 50;
 
 const idSchema = z.object({ id: z.string().uuid() });
+/** RN09: apaga convites pendentes com 14 dias ou mais (aceitos e recusados nunca). */
+async function expirarConvites(db: D1Database) {
+  await db
+    .prepare("DELETE FROM invites WHERE status = 'pendente' AND criado_em <= datetime('now', ?)")
+    .bind(`-${DIAS_EXPIRACAO_CONVITE} days`)
+    .run();
+}
 
 interface LinhaConvite {
   id: string;
@@ -43,6 +53,11 @@ function paraConvite(l: LinhaConvite) {
     status: l.status,
     data: l.criado_em,
     respondidoEm: l.respondido_em,
+    // RN09: dias até expirar (só para pendentes). O SQLite guarda a data em UTC, sem o "T" e o "Z".
+expiraEmDias:
+  l.status === 'pendente'
+    ? diasParaExpirar(new Date(`${l.criado_em.replace(' ', 'T')}Z`), new Date())
+    : null,
     jogador: {
       id: l.uid,
       nome: l.nome,
@@ -63,6 +78,7 @@ export const convites = new Hono<AppEnv>();
 convites.get('/', async (c) => {
   const eu = c.var.usuario.id;
   const db = c.env.DB;
+  await expirarConvites(db);
   const [recebidos, enviados] = await Promise.all([
     db
       .prepare(
@@ -104,6 +120,7 @@ convites.post('/', zValidator('json', z.object({ para: z.string().uuid() }), ent
   const eu = c.var.usuario.id;
   const { para } = c.req.valid('json');
   const db = c.env.DB;
+  await expirarConvites(db);
 
   const [alvo, meu, pendentes, recusa] = await Promise.all([
     db
@@ -182,6 +199,30 @@ convites.post('/:id/recusar', zValidator('param', idSchema, naoEncontrado), asyn
   return c.body(null, 204);
 });
 
+// RF14: só quem enviou cancela, e só pendente. Cancelar apaga o convite (não conta como recusa).
+convites.post('/:id/cancelar', zValidator('param', idSchema, naoEncontrado), async (c) => {
+  const { id } = c.req.valid('param');
+  const eu = c.var.usuario.id;
+  const db = c.env.DB;
+  const convite = await db
+    .prepare('SELECT de_user, status FROM invites WHERE id = ?')
+    .bind(id)
+    .first<{ de_user: string; status: 'pendente' | 'aceito' | 'recusado' }>();
+
+  const motivo = convite
+    ? podeCancelarConvite({ souRemetente: convite.de_user === eu, status: convite.status })
+    : 'nao_encontrado';
+  if (motivo) return c.json({ error: 'convite_indisponivel' }, 404);
+
+  // DELETE condicional: se o convite foi aceito entre a leitura e agora, nada é apagado
+  const r = await db
+    .prepare("DELETE FROM invites WHERE id = ? AND de_user = ? AND status = 'pendente'")
+    .bind(id, eu)
+    .run();
+  if (r.meta.changes === 0) return c.json({ error: 'convite_indisponivel' }, 404);
+
+  return c.body(null, 204);
+});
 export const matches = new Hono<AppEnv>();
 
 matches.get('/', async (c) => {
