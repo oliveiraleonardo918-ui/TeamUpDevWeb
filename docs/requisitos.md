@@ -35,17 +35,6 @@ Jornada: login → perfil gamer → busca com filtros → convite mútuo → tro
 | RF14 | Cancelar um convite enviado enquanto está pendente | Jornada, passo 4 |
 | RF15 | Salvar jogadores para ver depois, numa lista privada ("Salvos") | Jornada, passo 3 |
 | RF17 | Buscar por nome e filtrar a lista de matches (todos, a avaliar, avaliados) | Usabilidade |
-     ```
-   * **`README.md`:** na seção `### Convites e match`, logo após a linha sobre o histórico em Matches, adicione:
-     ```markdown
-     - Na tela **Matches**, busca por nome (sem acento) e filtro **Todos / A avaliar / Avaliados** (RF17)
-     ```
-3. **Rode as verificações obrigatórias** no segundo terminal (todas precisam passar sem erro):
-   ```powershell
-   npm run lint
-   npm run typecheck
-   npm test
-   npm run build
 
 Se sobrar tempo: chat simples, bloquear usuário, ordenar por compatibilidade, mais jogos.
 

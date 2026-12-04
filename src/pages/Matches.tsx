@@ -36,21 +36,22 @@ export function Matches() {
   const { dados, erro, recarregar } = useProtegido(buscarMatches);
   const navigate = useNavigate();
   const pendentes = dados?.matches.filter((m) => !m.minhaAvaliacao).length ?? 0;
-const [busca, setBusca] = useState('');
-const [filtro, setFiltro] = useState<FiltroAvaliacao>('todos');
+  const [busca, setBusca] = useState('');
+  const [filtro, setFiltro] = useState<FiltroAvaliacao>('todos');
 
-const todos = dados?.matches ?? [];
-const visiveis = todos.filter(
-  (m) =>
-    normalizar(m.jogador.nome).includes(normalizar(busca.trim())) &&
-    (filtro === 'todos' ||
-      (filtro === 'avaliar' ? m.minhaAvaliacao === null : m.minhaAvaliacao !== null)),
-);
+  const todos = dados?.matches ?? [];
+  const visiveis = todos.filter(
+    (m) =>
+      normalizar(m.jogador.nome).includes(normalizar(busca.trim())) &&
+      (filtro === 'todos' ||
+        (filtro === 'avaliar' ? m.minhaAvaliacao === null : m.minhaAvaliacao !== null)),
+  );
 
-function limpar() {
-  setBusca('');
-  setFiltro('todos');
-}
+  function limpar() {
+    setBusca('');
+    setFiltro('todos');
+  }
+
   return (
     <Layout navegacao>
       <header className="flex w-full flex-col gap-4.5">
@@ -80,10 +81,9 @@ function limpar() {
               </Link>
             </Cartao>
           ) : (
-            
             <>
               <FiltrosMatches busca={busca} onBusca={setBusca} filtro={filtro} onFiltro={setFiltro} />
-  
+
               <div className="flex items-center justify-between text-sm">
                 <p className="text-texto-suave">
                   {visiveis.length} de {todos.length} {todos.length === 1 ? 'match' : 'matches'}
@@ -147,13 +147,13 @@ function limpar() {
                 ))}
               </ul>
               {visiveis.length === 0 && (
-  <Cartao className="flex flex-col items-center gap-3 px-6 py-8 text-center">
-    <p className="font-bold">Nenhum match com esse filtro</p>
-    <Botao variante="secundario" cheio={false} compacto onClick={limpar}>
-      Limpar
-    </Botao>
-  </Cartao>
-)}
+                <Cartao className="flex flex-col items-center gap-3 px-6 py-8 text-center">
+                  <p className="font-bold">Nenhum match com esse filtro</p>
+                  <Botao variante="secundario" cheio={false} compacto onClick={limpar}>
+                    Limpar
+                  </Botao>
+                </Cartao>
+              )}
             </>
           )}
         </section>
@@ -199,6 +199,4 @@ function FiltrosMatches({
     </div>
   );
 }
-
-
 
