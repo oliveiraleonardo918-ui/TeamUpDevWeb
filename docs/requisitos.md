@@ -34,6 +34,7 @@ Jornada: login → perfil gamer → busca com filtros → convite mútuo → tro
 | RF18 | Remover filtros ativos da busca individualmente (chip com ✕) ou todos de uma vez | Usabilidade |
 | RF14 | Cancelar um convite enviado enquanto está pendente | Jornada, passo 4 |
 | RF15 | Salvar jogadores para ver depois, numa lista privada ("Salvos") | Jornada, passo 3 |
+| RF17 | Buscar por nome e filtrar a lista de matches (todos, a avaliar, avaliados) | Usabilidade |
 
 Se sobrar tempo: chat simples, bloquear usuário, ordenar por compatibilidade, mais jogos.
 

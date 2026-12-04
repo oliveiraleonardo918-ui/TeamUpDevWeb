@@ -74,6 +74,7 @@ frequentes (sem login)
 - Convite pelo perfil; o outro jogador **aceita ou recusa** na caixa de convites
 - **Match só com aceite mútuo**; Riot ID e Discord aparecem **apenas para os dois** (RN02)
 - Tela **"Deu match!"** com botões de copiar e abrir o Discord; histórico em **Matches**
+- Na tela **Matches**, busca por nome (sem acento) e filtro **Todos / A avaliar / Avaliados** (RF17)
 - Proteções: sem convite duplicado, espera de 7 dias para reconvidar quem recusou, até 20 convites pendentes
 - **Cancelar convite** enviado enquanto está pendente; convites sem resposta **expiram em 14 dias** (RF14, RN09)
 
