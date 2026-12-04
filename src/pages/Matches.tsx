@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import iconeCheck from '../assets/icons/circle-check.svg';
 import iconeEstrela from '../assets/icons/star.svg';
@@ -5,23 +6,51 @@ import { Avatar } from '../components/Avatar';
 import { Aviso } from '../components/Aviso';
 import { Botao } from '../components/Botao';
 import { Cartao } from '../components/Cartao';
+import { Campo } from '../components/Campo';
 import { Estrelas } from '../components/Estrelas';
 import { Icone } from '../components/Icone';
 import { Indicador } from '../components/Indicador';
 import { ErroConexao } from '../components/ErroConexao';
 import { Layout } from '../components/Layout';
+import { Opcoes } from '../components/Opcoes';
 import { buscarMatches } from '../lib/convites';
 import { formatarData, formatarDataHora } from '../lib/datas';
 import { rotulo } from '../lib/jogadores';
 import { ELOS, FUNCOES } from '../lib/perfil';
 import { useProtegido } from '../lib/useProtegido';
 
+type FiltroAvaliacao = 'todos' | 'avaliar' | 'avaliados';
+
+const FILTROS = [
+  { valor: 'todos', rotulo: 'Todos' },
+  { valor: 'avaliar', rotulo: 'A avaliar' },
+  { valor: 'avaliados', rotulo: 'Avaliados' },
+] as const satisfies readonly { valor: FiltroAvaliacao; rotulo: string }[];
+
+/** RF17: sem acento e sem diferença de maiúsculas ("Lívia" -> "livia") */
+function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
 /** Histórico de matches (RF09) com o status da avaliação de cada um (RF10, RN04). */
 export function Matches() {
   const { dados, erro, recarregar } = useProtegido(buscarMatches);
   const navigate = useNavigate();
   const pendentes = dados?.matches.filter((m) => !m.minhaAvaliacao).length ?? 0;
+const [busca, setBusca] = useState('');
+const [filtro, setFiltro] = useState<FiltroAvaliacao>('todos');
 
+const todos = dados?.matches ?? [];
+const visiveis = todos.filter(
+  (m) =>
+    normalizar(m.jogador.nome).includes(normalizar(busca.trim())) &&
+    (filtro === 'todos' ||
+      (filtro === 'avaliar' ? m.minhaAvaliacao === null : m.minhaAvaliacao !== null)),
+);
+
+function limpar() {
+  setBusca('');
+  setFiltro('todos');
+}
   return (
     <Layout navegacao>
       <header className="flex w-full flex-col gap-4.5">
@@ -51,16 +80,19 @@ export function Matches() {
               </Link>
             </Cartao>
           ) : (
+            
             <>
+              <FiltrosMatches busca={busca} onBusca={setBusca} filtro={filtro} onFiltro={setFiltro} />
+  
               <div className="flex items-center justify-between text-sm">
                 <p className="text-texto-suave">
-                  {dados.matches.length} {dados.matches.length === 1 ? 'match' : 'matches'}
+                  {visiveis.length} de {todos.length} {todos.length === 1 ? 'match' : 'matches'}
                   {pendentes > 0 && ` · ${pendentes} ${pendentes === 1 ? 'avaliação pendente' : 'avaliações pendentes'}`}
                 </p>
                 <p className="text-xs font-bold text-texto-suave">● Mais recentes</p>
               </div>
               <ul className="flex flex-col gap-4">
-                {dados.matches.map((m) => (
+                {visiveis.map((m) => (
                   <li key={m.id}>
                     <Cartao className="flex flex-col gap-4">
                       <div className="flex items-center gap-4">
@@ -114,6 +146,14 @@ export function Matches() {
                   </li>
                 ))}
               </ul>
+              {visiveis.length === 0 && (
+  <Cartao className="flex flex-col items-center gap-3 px-6 py-8 text-center">
+    <p className="font-bold">Nenhum match com esse filtro</p>
+    <Botao variante="secundario" cheio={false} compacto onClick={limpar}>
+      Limpar
+    </Botao>
+  </Cartao>
+)}
             </>
           )}
         </section>
@@ -127,3 +167,38 @@ export function Matches() {
     </Layout>
   );
 }
+/** RF17: busca por nome e filtro pela avaliação (tudo no navegador, a API já traz todos os matches). */
+function FiltrosMatches({
+  busca,
+  onBusca,
+  filtro,
+  onFiltro,
+}: {
+  busca: string;
+  onBusca: (v: string) => void;
+  filtro: FiltroAvaliacao;
+  onFiltro: (v: FiltroAvaliacao) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Campo
+        rotulo="Buscar por nome"
+        type="search"
+        value={busca}
+        onChange={(e) => onBusca(e.target.value)}
+        placeholder="Ex.: Luna"
+        maxLength={40}
+      />
+      <Opcoes
+        legenda="Mostrar"
+        nome="filtro-avaliacao"
+        opcoes={FILTROS}
+        valor={filtro}
+        onChange={onFiltro}
+      />
+    </div>
+  );
+}
+
+
+
