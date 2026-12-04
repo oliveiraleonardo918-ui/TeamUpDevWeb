@@ -342,3 +342,26 @@ if (p.jaBloqueado) return 'ja_bloqueado';
 if (p.totalBloqueios >= MAX_BLOQUEIOS) return 'limite_bloqueios';
 return null;
 }
+
+// RF14/RN09: cancelar convite e expiração
+export const DIAS_EXPIRACAO_CONVITE = 14;
+
+/** RF14: só quem enviou cancela, e só enquanto o convite está pendente. */
+export function podeCancelarConvite(p: {
+  souRemetente: boolean;
+  status: 'pendente' | 'aceito' | 'recusado';
+}): 'nao_encontrado' | 'nao_pendente' | null {
+  if (!p.souRemetente) return 'nao_encontrado';
+  if (p.status !== 'pendente') return 'nao_pendente';
+  return null;
+}
+
+/**
+ * RN09: dias até o convite pendente expirar (0 = expirado).
+ * Arredonda para cima: faltando 1 hora, ainda mostra "1 dia".
+ */
+export function diasParaExpirar(criadoEm: Date, agora: Date): number {
+  const DIA = 24 * 60 * 60 * 1000;
+  const restante = criadoEm.getTime() + DIAS_EXPIRACAO_CONVITE * DIA - agora.getTime();
+  return restante <= 0 ? 0 : Math.ceil(restante / DIA);
+}
