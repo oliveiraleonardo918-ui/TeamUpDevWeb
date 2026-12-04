@@ -13,7 +13,7 @@ import { jogadores } from './jogadores';
 import { denuncias, moderacao } from './moderacao';
 import { perfil } from './perfil';
 import { salvos } from './salvos';
-import { CONFIRMACAO_EXCLUSAO, dadosAnonimizados, rotaPublica } from './rules';
+import { CONFIRMACAO_EXCLUSAO, DIAS_EXPIRACAO_CONVITE, dadosAnonimizados, rotaPublica } from './rules';
 import { encerrarSessao, exigirSessao } from './sessao';
 import { suporte } from './suporte';
 import { avatarUrl, entradaInvalida } from './util';
@@ -41,9 +41,10 @@ app.get('/me', async (c) => {
   const u = c.var.usuario;
   const convites = await c.env.DB.prepare(
     `SELECT COUNT(*) AS n FROM invites i JOIN users d ON d.id = i.de_user
-      WHERE i.para_user = ? AND i.status = 'pendente' AND d.banido = 0`,
+     WHERE i.para_user = ? AND i.status = 'pendente' AND d.banido = 0
+       AND i.criado_em > datetime('now', ?)`,
   )
-    .bind(u.id)
+    .bind(u.id, `-${DIAS_EXPIRACAO_CONVITE} days`)
     .first<{ n: number }>();
   return c.json({
     id: u.id,
