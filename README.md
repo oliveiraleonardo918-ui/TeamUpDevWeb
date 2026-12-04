@@ -75,6 +75,7 @@ frequentes (sem login)
 - **Match só com aceite mútuo**; Riot ID e Discord aparecem **apenas para os dois** (RN02)
 - Tela **"Deu match!"** com botões de copiar e abrir o Discord; histórico em **Matches**
 - Proteções: sem convite duplicado, espera de 7 dias para reconvidar quem recusou, até 20 convites pendentes
+- **Cancelar convite** enviado enquanto está pendente; convites sem resposta **expiram em 14 dias** (RF14, RN09)
 
 ### ⭐ Avaliação (RF10)
 - De **1 a 5 estrelas** com comentário opcional, **uma por match** (RN04)
@@ -112,6 +113,7 @@ frequentes (sem login)
 | RN06 | Uso restrito a maiores de 18 anos | `decidirLogin` |
 | RN07 | Banido não loga e não aparece na busca | middleware de sessão + `podeBanir` |
  | RN08 | Bloqueio vale nos dois sentidos (busca, perfil, convites) | podeBloquear + worker/bloqueios.ts 
+ | RN09 | Cancelar só o próprio convite pendente; expira em 14 dias | podeCancelarConvite, diasParaExpirar + worker/convites.ts |
 | RN10 | Salvos: lista privada, até 50, sem si mesmo nem repetido | `podeSalvar` + `worker/salvos.ts` |
 
 Todas as regras são funções puras em [`worker/rules.ts`](worker/rules.ts), cobertas por testes em

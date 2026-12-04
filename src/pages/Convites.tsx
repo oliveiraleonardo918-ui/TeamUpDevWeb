@@ -7,7 +7,8 @@ import { Cartao } from '../components/Cartao';
 import { formatarNota } from '../components/Estrelas';
 import { ErroConexao } from '../components/ErroConexao';
 import { Layout } from '../components/Layout';
-import { aceitarConvite, buscarConvites, recusarConvite, type Convite } from '../lib/convites';
+import { Modal } from '../components/Modal';
+import { aceitarConvite, buscarConvites, cancelarConvite, recusarConvite, type Convite } from '../lib/convites';
 import { formatarDataHora } from '../lib/datas';
 import { rotulo, type CardJogador } from '../lib/jogadores';
 import { ELOS, ESTILOS, FUNCOES, TURNOS } from '../lib/perfil';
@@ -80,7 +81,7 @@ export function Convites() {
             {aba === 'recebidos' ? (
               <Recebidos convites={dados.recebidos} onMudou={recarregar} />
             ) : (
-              <Enviados convites={dados.enviados} />
+              <Enviados convites={dados.enviados} onMudou={recarregar} />
             )}
           </section>
 
@@ -191,32 +192,114 @@ function Recebidos({ convites, onMudou }: { convites: Convite[]; onMudou: () => 
   );
 }
 
-function Enviados({ convites }: { convites: Convite[] }) {
+function Enviados({ convites, onMudou }: { convites: Convite[]; onMudou: () => void }) {
   const navigate = useNavigate();
-  if (convites.length === 0) {
-    return <Vazio titulo="Você ainda não enviou convites" texto="Encontre um duo na busca e envie o primeiro." />;
+  // Convite escolhido para cancelar (abre a janela de confirmação)
+  const [cancelando, setCancelando] = useState<Convite | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [falha, setFalha] = useState(false);
+
+  async function confirmarCancelamento() {
+    if (!cancelando) return;
+    setOcupado(true);
+    setFalha(false);
+    try {
+      await cancelarConvite(cancelando.id);
+    } catch {
+      setFalha(true);
+    } finally {
+      setOcupado(false);
+      setCancelando(null);
+      onMudou();
+    }
   }
+
+  if (convites.length === 0) {
+    return (
+      <Vazio
+        titulo="Você ainda não enviou convites"
+        texto="Encontre um duo na busca e envie o primeiro."
+      />
+    );
+  }
+
   return (
-    <ul className="grid gap-4 lg:grid-cols-3">
-      {convites.map((c) => {
-        const s = STATUS[c.status];
-        return (
-          <li key={c.id}>
-            <Cartao className="flex h-full flex-col gap-4">
-              <Cabecalho j={c.jogador} />
-              <p className="text-xs text-texto-suave">Enviado em {formatarDataHora(c.data)}</p>
-              <p className={`text-xs font-bold ${s.cor}`}>● {s.rotulo}</p>
-              <p className="text-sm text-texto-suave">{s.texto}</p>
-              {c.status === 'aceito' && (
-                <Botao variante="secundario" className="mt-auto" onClick={() => navigate(`/matches/${c.id}`)}>
-                  Ver match
-                </Botao>
-              )}
-            </Cartao>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-4">
+      {falha && (
+        <Aviso titulo="Esse convite não está mais disponível.">Atualizamos sua lista.</Aviso>
+      )}
+      <ul className="grid gap-4 lg:grid-cols-3">
+        {convites.map((c) => {
+          const s = STATUS[c.status];
+          return (
+            <li key={c.id}>
+              <Cartao className="flex h-full flex-col gap-4">
+                <Cabecalho j={c.jogador} />
+                <p className="text-xs text-texto-suave">
+                  Enviado em {formatarDataHora(c.data)}
+                </p>
+                <p className={`text-xs font-bold ${s.cor}`}>{s.rotulo}</p>
+                <p className="text-sm text-texto-suave">{s.texto}</p>
+                {c.status === 'pendente' && c.expiraEmDias !== null && (
+                  <p className="text-xs text-texto-suave">
+                    Expira em {c.expiraEmDias} {c.expiraEmDias === 1 ? 'dia' : 'dias'}
+                  </p>
+                )}
+                {c.status === 'pendente' && (
+                  <Botao
+                    variante="secundario"
+                    className="mt-auto"
+                    onClick={() => setCancelando(c)}
+                  >
+                    Cancelar convite
+                    <span className="sr-only"> para {c.jogador.nome}</span>
+                  </Botao>
+                )}
+                {c.status === 'aceito' && (
+                  <Botao
+                    variante="secundario"
+                    className="mt-auto"
+                    onClick={() => navigate(`/matches/${c.id}`)}
+                  >
+                    Ver match
+                  </Botao>
+                )}
+              </Cartao>
+            </li>
+          );
+        })}
+      </ul>
+
+      <Modal
+        aberto={cancelando !== null}
+        titulo="Cancelar convite?"
+        onFechar={() => setCancelando(null)}
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-texto-suave">
+            O convite para {cancelando?.jogador.nome} será apagado. Isso não conta como recusa,
+            e você pode convidar de novo quando quiser.
+          </p>
+          <div className="flex gap-3">
+            <Botao
+              variante="secundario"
+              className="flex-1"
+              onClick={() => setCancelando(null)}
+            >
+              Voltar
+            </Botao>
+            <Botao
+              variante="perigo"
+              className="flex-1"
+              disabled={ocupado}
+              onClick={confirmarCancelamento}
+            >
+              {ocupado ? 'Cancelando...' : 'Cancelar convite'}
+            </Botao>
+          </div>
+        </div>
+      </Modal>
+    </div>
   );
 }
 

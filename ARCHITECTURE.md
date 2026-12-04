@@ -288,6 +288,7 @@ Toda resposta que traz pessoas inclui `avatarUrl` (foto do Discord, montada e va
 | `GET /jogadores/:id` | Sessão | Perfil público, reputação, todas as avaliações (com ou sem comentário) e relação com quem vê (RF06) |
 | `GET /convites`, `POST /convites` | Sessão | Lista e envia convites (RF07, RF08) |
 | `POST /convites/:id/aceitar` · `/recusar` | Quem recebeu | Responde o convite (RF08) |
+| POST /convites/:id/cancelar | Quem enviou | Cancela (apaga) o convite pendente (RF14) |
 | `GET /matches`, `GET /matches/:id` | Participantes | Histórico e contatos do parceiro (RF09, RN02) |
 | `POST /matches/:id/avaliacao` | Participantes | Avaliação de 1 a 5 (RF10, RN04) |
 | `POST /denuncias` | Sessão | Denuncia um jogador, com até 3 imagens de evidência (multipart) (RF11) |
@@ -335,6 +336,7 @@ bloqueia e desbloqueia; só os próprios (RF13, RN08) | na API;
 | RF13 / RN08
 bloqueio | podeBloquear, haBloqueio | bloqueios.ts, jogadores.ts,
 convites.ts |
+| RF14 / RN09 — cancelar e expirar | podeCancelarConvite, diasParaExpirar | convites.ts, index.ts |
 | RF15 / RN10 salvos | `podeSalvar` | `salvos.ts` |
 | Foto de perfil | `avatarUrl` (`worker/util.ts`) | todas as rotas que trazem pessoas |
 
